@@ -830,12 +830,13 @@ export default function ArticleEditorV2({ editEvent = null }) {
       summary: editEvent.tags?.find((t) => t[0] === "summary")?.[1] ?? "",
       image: editEvent.tags?.find((t) => t[0] === "image")?.[1] ?? "",
       identifier: editEvent.tags?.find((t) => t[0] === "d")?.[1] ?? "",
-      publishedAt: editEvent.created_at,
     }
     : null;
 
   const [imetas, setImetas] = useState([]);
   const [showPublishModal, setShowPublishModal] = useState(false);
+  // What a failed publish leaves behind, kept while the modal is closed.
+  const publishSession = useRef(null);
   const [showAIPanel, setShowAIPanel] = useState(false);
   const [showSecondReader, setShowSecondReader] = useState(false);
   const [aiChatPrefill, setAiChatPrefill] = useState(null);
@@ -1036,6 +1037,7 @@ export default function ArticleEditorV2({ editEvent = null }) {
   const handleClear = () => {
     editor?.commands.setContent("");
     setImetas([]);
+    publishSession.current = null;
     clearDraft(pub);
     setSaveStatus("idle");
     setShowRestored(false);
@@ -1119,7 +1121,8 @@ export default function ArticleEditorV2({ editEvent = null }) {
           postContent={getMarkdown()}
           imetas={imetas}
           editId={editMeta?.identifier || ""}
-          editPublishedAt={editMeta?.publishedAt}
+          editEvent={editEvent}
+          sessionRef={publishSession}
         />
       )}
 

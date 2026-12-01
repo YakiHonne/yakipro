@@ -1,10 +1,10 @@
 import React, { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useSelector, useDispatch } from "react-redux";
-import { useRouter } from "next/router";
 import { logoutUser } from "@/Helpers/AccountInit";
 import { getPlans, getSubscriptionLink } from "@/Endpoionts/payment";
 import { setForcePaywall } from "@/Store/Slices/Subscription";
+import { closePaymentSheet } from "@/Store/Slices/PaymentSheet";
 import { setToast } from "@/Store/Slices/Extras";
 import { copyText } from "@/Helpers/Helpers";
 import useSubscriptionRefresh from "@/hooks/useSubscriptionRefresh";
@@ -113,16 +113,12 @@ function LightningInvoiceOverlay({
   sats,
   onClose,
   userPub,
+  onPaid,
 }) {
-  const router = useRouter();
   const { status, data } = useLightningPayment(userPub);
 
   useEffect(() => {
-    if (status !== "paid") return;
-    const timer = setTimeout(() => {
-      router.reload();
-    }, 2000);
-    return () => clearTimeout(timer);
+    if (status === "paid") onPaid();
   }, [status]);
 
   const expiryDate = data?.next_subscription
@@ -183,7 +179,7 @@ function LightningInvoiceOverlay({
             className="p-secondary-c"
             style={{ fontSize: "0.78rem", margin: 0 }}
           >
-            Reloading your session…
+            Updating your account…
           </p>
         </div>
       </Overlay>
@@ -337,7 +333,7 @@ function PricingCards({ isLn, setIsLn, userPub }) {
   const [isLoading, setIsLoading] = useState(false);
   const [lightningInvoice, setLightningInvoice] = useState(null);
   const [activePlan, setActivePlan] = useState(null);
-  const { confirming, startPolling } = useSubscriptionRefresh();
+  const { confirming, startPolling, refreshOnce } = useSubscriptionRefresh();
 
   useEffect(() => {
     getPlans().then(setPlans);
@@ -361,6 +357,47 @@ function PricingCards({ isLn, setIsLn, userPub }) {
     });
 
     return invoiceRes.data.pr;
+  };
+
+  const subscriptionStatus = useSelector((state) => state.subscription?.status);
+  const lnConfirmingRef = useRef(false);
+
+  const isPaidStatus = (status) =>
+    !!status?.active && !status.in_trial && !status.access_blocked;
+
+  const closeSheet = () => {
+    dispatch(closePaymentSheet());
+    dispatch(setForcePaywall(false));
+  };
+
+  // A Lightning payment the status endpoint had not caught up with yet: the
+  // sheet closes once polling sees it.
+  useEffect(() => {
+    if (!lnConfirmingRef.current || confirming) return;
+    lnConfirmingRef.current = false;
+    if (isPaidStatus(subscriptionStatus)) closeSheet();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [confirming]);
+
+  const closeInvoice = () => {
+    setLightningInvoice(null);
+    setActivePlan(null);
+  };
+
+  // Not a page reload: the sheet also opens over an editor, where a reload would
+  // discard what the author is writing.
+  const handleLightningPaid = async () => {
+    const [next] = await Promise.all([
+      refreshOnce(),
+      new Promise((resolve) => setTimeout(resolve, 2000)),
+    ]);
+    closeInvoice();
+    if (isPaidStatus(next)) {
+      closeSheet();
+    } else {
+      lnConfirmingRef.current = true;
+      startPolling();
+    }
   };
 
   const handleCheckout = async (product) => {
@@ -534,10 +571,8 @@ function PricingCards({ isLn, setIsLn, userPub }) {
           planName={activePlan.name}
           sats={activePlan.sats_price?.toLocaleString()}
           userPub={userPub}
-          onClose={() => {
-            setLightningInvoice(null);
-            setActivePlan(null);
-          }}
+          onPaid={handleLightningPaid}
+          onClose={closeInvoice}
         />
       )}
     </section>

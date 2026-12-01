@@ -11,7 +11,9 @@ const DEFAULT_RELAYS = [
 export const relaysOnPlatform = DEFAULT_RELAYS;
 
 const ndkInstance = new NDK({
-  explicitRelayUrls: relaysOnPlatform,
+  // A copy: NDK appends account relays to this array, which would turn them into
+  // platform relays.
+  explicitRelayUrls: [...relaysOnPlatform],
   enableOutboxModel: true,
   // NDK's own default pairs purplepag.es with a relay that no longer answers,
   // which every outbox lookup then waits on.

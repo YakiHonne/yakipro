@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { setToPublish, setToast } from "@/Store/Slices/Publishers";
+import { setToPublish } from "@/Store/Slices/Publishers";
+import { setToast } from "@/Store/Slices/Extras";
 import { nanoid } from "nanoid";
 import { extractNip19 } from "@/Helpers/NoteHelpers";
 import Overlay from "@/Components/Overlay";

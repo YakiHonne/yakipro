@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { setToast } from "@/Store/Slices/Publishers";
+import { setToast } from "@/Store/Slices/Extras";
 import { FileUpload } from "@/Helpers/FileUpload";
 import { nanoid } from "nanoid";
 import Icon from "./LucideIcon";

@@ -2,7 +2,8 @@ import { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { NDKEvent, NDKRelaySet } from "@nostr-dev-kit/ndk";
 import { ndkInstance } from "@/Helpers/NDKInstance";
-import { setToPublish, setIsPublishing, setToast } from "@/Store/Slices/Publishers";
+import { setToPublish, setIsPublishing } from "@/Store/Slices/Publishers";
+import { setToast } from "@/Store/Slices/Extras";
 
 export default function Publishing() {
   const dispatch = useDispatch();

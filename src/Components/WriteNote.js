@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { setToPublish, setToast } from "@/Store/Slices/Publishers";
+import { setToPublish } from "@/Store/Slices/Publishers";
+import { setToast } from "@/Store/Slices/Extras";
 import {
   extractNip19,
   getNoteDraft,

@@ -1,26 +1,20 @@
 import React, { useMemo, useState } from "react";
 import { useDispatch } from "react-redux";
-import { setToast } from "@/Store/Slices/Publishers";
+import { useTranslation } from "react-i18next";
+import { setToast } from "@/Store/Slices/Extras";
 import Overlay from "./Overlay";
 import Select from "./UI/Select";
 import Button from "./UI/Button";
 
 const currentYear = new Date().getFullYear();
 
-const months = [
-  { display_name: "January", value: 1 },
-  { display_name: "February", value: 2 },
-  { display_name: "March", value: 3 },
-  { display_name: "April", value: 4 },
-  { display_name: "May", value: 5 },
-  { display_name: "June", value: 6 },
-  { display_name: "July", value: 7 },
-  { display_name: "August", value: 8 },
-  { display_name: "September", value: 9 },
-  { display_name: "October", value: 10 },
-  { display_name: "November", value: 11 },
-  { display_name: "December", value: 12 },
-];
+const getMonths = (language) => {
+  const format = new Intl.DateTimeFormat(language, { month: "long" });
+  return Array.from({ length: 12 }, (_, i) => ({
+    display_name: format.format(new Date(2000, i, 1)),
+    value: i + 1,
+  }));
+};
 
 const years = Array.from({ length: 3 }, (_, i) => ({
   display_name: String(currentYear + i),
@@ -57,6 +51,8 @@ export default function DatePicker({
   remove = true,
 }) {
   const dispatch = useDispatch();
+  const { t, i18n } = useTranslation();
+  const months = getMonths(i18n.resolvedLanguage || i18n.language);
   const now = selected ? new Date(selected * 1000) : new Date();
 
   const currentHour24 = now.getHours();
@@ -99,9 +95,7 @@ export default function DatePicker({
     });
     const now = Math.floor(Date.now() / 1000);
     if (timestamp <= now) {
-      dispatch(
-        setToast({ type: 2, desc: "Scheduled date must be in the future." }),
-      );
+      dispatch(setToast({ type: 2, desc: t("AZgl011") }));
     } else {
       onSelect(timestamp);
     }
@@ -115,70 +109,70 @@ export default function DatePicker({
         onClick={(e) => e.stopPropagation()}
       >
         <div className="fit-container fx-centered">
-          <h4>Pick a date</h4>
+          <h4>{t("AZgl021")}</h4>
         </div>
 
-        <p className="gray-c">Date</p>
+        <p className="gray-c">{t("AZgl022")}</p>
         <div className="fit-container fx-scattered" style={{ gap: "8px" }}>
           <Select
             options={days}
             value={selectedDay}
             onChange={setSelectedDay}
             full={true}
-            label="Day"
+            label={t("AZgl023")}
           />
           <Select
             options={months}
             value={selectedMonth}
             onChange={setSelectedMonth}
             full={true}
-            label="Month"
+            label={t("AZgl024")}
           />
           <Select
             options={years}
             value={selectedYear}
             onChange={setSelectedYear}
             full={true}
-            label="Year"
+            label={t("AZgl025")}
           />
         </div>
 
-        <p className="gray-c">Time</p>
+        <p className="gray-c">{t("AZgl026")}</p>
         <div className="fit-container fx-scattered" style={{ gap: "8px" }}>
           <Select
             options={hours}
             value={selectedHour}
             onChange={setSelectedHour}
             full={true}
-            label="Hours"
+            label={t("AZgl027")}
           />
           <Select
             options={minutes}
             value={selectedMinute}
             onChange={setSelectedMinute}
             full={true}
-            label="Minutes"
+            label={t("AZgl028")}
           />
           <Select
             options={dayTime}
             value={selectedDayPeriod}
             onChange={setSelectedDayPeriod}
             full={true}
-            label="AM/PM"
+            label={t("AZgl029")}
           />
         </div>
 
         <div className="fit-container fx-gap-h fx-scattered">
           {selected && remove && (
             <Button
-              label="Remove"
+              label={t("AzkTxuy")}
               type="red"
               full={true}
               onClick={() => onSelect(undefined)}
             />
           )}
           <Button
-            label="Confirm"
+            label={t("AZgl030")}
             type="primary"
             full={true}
             onClick={handleOnSelect}

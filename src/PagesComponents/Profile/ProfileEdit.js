@@ -7,7 +7,7 @@ import PagePlaceholder from "@/Components/PlaceholderScreens/PagePlaceholder";
 import { pphValues } from "@/Content/PagesPlaceholdersValues";
 import Spinner from "@/Components/Spinner";
 import Icon from "@/Components/LucideIcon";
-import { setToast } from "@/Store/Slices/Publishers";
+import { setToast } from "@/Store/Slices/Extras";
 import { setUserMetadata } from "@/Store/Slices/UserData";
 import { setSubscriptionStatus } from "@/Store/Slices/Subscription";
 import { getSubscriptionStatus } from "@/Endpoionts/subscription";

@@ -5,7 +5,6 @@ const publishersSlice = createSlice({
   initialState: {
     toPublish: false,
     isPublishing: false,
-    toast: [],
   },
   reducers: {
     setToPublish: (state, action) => {
@@ -14,17 +13,9 @@ const publishersSlice = createSlice({
     setIsPublishing: (state, action) => {
       state.isPublishing = action.payload;
     },
-    setToast: (state, action) => {
-      const id = Date.now();
-      state.toast.push({ ...action.payload, id });
-    },
-    removeToast: (state, action) => {
-      state.toast = state.toast.filter((toast) => toast.id !== action.payload);
-    },
   },
 });
 
-export const { setToPublish, setIsPublishing, setToast, removeToast } =
-  publishersSlice.actions;
+export const { setToPublish, setIsPublishing } = publishersSlice.actions;
 
 export const PublishersReducer = publishersSlice.reducer;

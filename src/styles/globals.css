@@ -1943,3 +1943,77 @@ html[dir="rtl"] .mobile-demo-close {
     animation-duration: 0.001s !important;
   }
 }
+
+/* ── Zap goal (article publish modal) ────────────────────────────────────── */
+
+.zap-goal-section,
+.zap-goal-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+}
+
+.zap-goal-section {
+  padding-top: 1rem;
+  padding-bottom: 1rem;
+  box-sizing: border-box;
+}
+
+.zap-goal-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.zap-goal-box {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 16px;
+  border: 1px solid var(--color-divider);
+}
+
+.zap-goal-box > p,
+.zap-goal-text {
+  flex: 1 1 220px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.zap-goal-off {
+  opacity: .5;
+}
+
+.zap-goal-off p {
+  text-decoration: line-through;
+}
+
+.zap-goal-amount {
+  position: relative;
+}
+
+.zap-goal-amount input {
+  padding-right: 4.5rem;
+}
+
+.zap-goal-amount span {
+  position: absolute;
+  right: 1.25rem;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+html[dir="rtl"] .zap-goal-amount input {
+  padding-right: 1.25rem;
+  padding-left: 4.5rem;
+}
+
+html[dir="rtl"] .zap-goal-amount span {
+  right: auto;
+  left: 1.25rem;
+}
